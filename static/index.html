@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoalOrGold.exe — 2026 North Pole Code Audit</title>
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="desktop">
+    <!-- Top Banner / GeoCities Marquee -->
+    <div class="win95-window banner-window">
+      <div class="title-bar">
+        <div class="title-bar-text">🎄 CoalOrGold.exe — Fly.io Hack-mas 2026 Edition [1997 GeoCities Build]</div>
+        <div class="title-bar-controls">
+          <button type="button" class="win-ctrl" id="snow-toggle-btn" title="Toggle snow">❄️ Melt Snow</button>
+          <span class="win-dot">_</span>
+          <span class="win-dot">□</span>
+          <span class="win-dot">×</span>
+        </div>
+      </div>
+      <div class="window-body banner-body">
+        <div class="hero-row">
+          <div class="hero-title-wrap">
+            <h1>
+              <span class="blink-badge">NEW!</span>
+              <span class="gold-text">COAL</span>
+              <span class="or-text">or</span>
+              <span class="green-text">GOLD</span>
+              <span class="sub-tag">™</span>
+            </h1>
+            <p class="tagline">
+              Semantic Naughty-or-Nice Git Auditor • Powered by <strong>Pinecone Integrated Inference</strong>,
+              <strong>Fly.io Sprites</strong> &amp; <strong>Zero-Secret Connectors</strong>
+            </p>
+          </div>
+          <div class="counter-box">
+            <div class="counter-label">NORTH POLE VISITORS</div>
+            <div class="counter-digits" id="visitor-counter">001997</div>
+            <div class="best-viewed">Best viewed in Netscape 4.0 @ 800×600</div>
+          </div>
+        </div>
+
+        <div class="marquee-shell">
+          <span class="marquee-label">NAUGHTY TICKER:</span>
+          <marquee id="worst-marquee" scrollamount="5" behavior="scroll" direction="left">
+            *** WELCOME TO THE NORTH POLE CODE AUDIT *** Enter any GitHub repo below to expose midnight panic commits, chaos dumps &amp; Ghosts of Commits Past! ***
+          </marquee>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit Control Window -->
+    <section class="win95-window">
+      <div class="title-bar">
+        <div class="title-bar-text">🔍 AuditWizard97 — Select Repository to Judge</div>
+        <div class="title-bar-controls">
+          <span class="badge-pill" id="cache-pill">Cached on Sprite: 0</span>
+        </div>
+      </div>
+      <div class="window-body">
+        <form id="audit-form" class="audit-form">
+          <div class="form-grid">
+            <label class="field wide">
+              <span>GitHub Repository (<code>owner/repo</code> or URL):</span>
+              <input id="repo-input" type="text" value="pallets/click" placeholder="pallets/click or https://github.com/owner/repo" required />
+            </label>
+            <label class="field">
+              <span>Branch (optional):</span>
+              <input id="branch-input" type="text" placeholder="default branch" />
+            </label>
+            <label class="field">
+              <span>Commit Limit (10–300):</span>
+              <input id="limit-input" type="number" min="10" max="300" value="80" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-win95 btn-primary" id="audit-btn">
+              🎅 Judge This Repo!
+            </button>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="force-refresh-input" />
+              <span>Force re-clone &amp; re-embed (bypass Sprite disk cache)</span>
+            </label>
+            <div class="presets">
+              <span>Quick Demos:</span>
+              <button type="button" class="btn-win95 btn-mini preset-btn" data-repo="pallets/click">pallets/click</button>
+              <button type="button" class="btn-win95 btn-mini preset-btn" data-repo="psf/requests">psf/requests</button>
+              <button type="button" class="btn-win95 btn-mini preset-btn" data-repo="tiangolo/fastapi">tiangolo/fastapi</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="status-bar" class="inset-panel status-panel">
+          Ready! Waiting to inspect your 2026 commits inside the hardware-isolated Fly.io Sprite.
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Audit Certificate -->
+    <section class="win95-window certificate-window hidden" id="certificate-section">
+      <div class="title-bar cert-title-bar">
+        <div class="title-bar-text">📜 OFFICIAL 2026 NORTH POLE CODE AUDIT CERTIFICATE</div>
+        <div class="title-bar-controls">
+          <span class="badge-pill" id="cert-source-pill">LIVE</span>
+        </div>
+      </div>
+      <div class="window-body cert-body">
+        <div class="cert-header-grid">
+          <pre class="ascii-santa" id="ascii-santa" aria-label="ASCII Santa"></pre>
+
+          <div class="cert-meta">
+            <h2 class="cert-heading">OFFICIAL 2026 NORTH POLE<br />CODE AUDIT CERTIFICATE</h2>
+            <div class="cert-repo-line">
+              Repository: <a id="cert-repo-link" href="#" target="_blank" rel="noopener noreferrer">—</a>
+            </div>
+            <div class="cert-stats-row" id="cert-stats-row"></div>
+
+            <div class="meter-wrap">
+              <div class="meter-labels">
+                <span>😈 COAL (0)</span>
+                <strong id="score-readout">Score: —/100</strong>
+                <span>😇 GOLD (100)</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" id="meter-fill" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stamp-zone">
+            <div class="rubber-stamp" id="verdict-stamp">COAL</div>
+            <div class="namespace-tag" id="namespace-tag">ns: —</div>
+          </div>
+        </div>
+
+        <!-- Top 3 Sins & Virtues -->
+        <div class="two-col-grid">
+          <div class="win95-subwindow">
+            <div class="sub-title sin-bar">🔥 Top 3 Semantic Sins (Pinecone `rubric` Match)</div>
+            <div class="inset-panel list-panel" id="sins-list"></div>
+          </div>
+          <div class="win95-subwindow">
+            <div class="sub-title virtue-bar">🌟 Top 3 Semantic Virtues (Pinecone `rubric` Match)</div>
+            <div class="inset-panel list-panel" id="virtues-list"></div>
+          </div>
+        </div>
+
+        <!-- Ghosts of Commits Past -->
+        <div class="win95-subwindow">
+          <div class="sub-title ghost-bar">👻 Ghosts of Commits Past (Self-Query Repeat-Offender Detection)</div>
+          <div class="inset-panel list-panel" id="ghosts-list"></div>
+        </div>
+
+        <!-- Metadata Filtered Breakdowns -->
+        <div class="two-col-grid">
+          <div class="win95-subwindow">
+            <div class="sub-title midnight-bar">
+              🌙 Midnight Panic Commits <span class="filter-chip">filter: is_late_night == true</span>
+            </div>
+            <div class="inset-panel list-panel" id="midnight-panel"></div>
+          </div>
+          <div class="win95-subwindow">
+            <div class="sub-title chaos-bar">
+              💥 Chaos Dumps <span class="filter-chip">filter: files_changed &gt;= 15</span>
+            </div>
+            <div class="inset-panel list-panel" id="chaos-panel"></div>
+          </div>
+        </div>
+
+        <!-- Plead Your Case to Santa (RAG Chat) -->
+        <div class="win95-subwindow">
+          <div class="sub-title chat-bar">🎅 AIM / NorthPoleIRC — Plead Your Case to Santa (±5 Score Adjustment)</div>
+          <div class="inset-panel chat-log" id="chat-log">
+            <div class="chat-msg santa-msg">
+              <strong>SantaBot_2026:</strong> Ho ho ho! Think I judged your repo unfairly? Cite a month (like "October"), "late night", or "massive commit" — I'll pull the real receipts from Pinecone!
+            </div>
+          </div>
+          <form id="plead-form" class="plead-form">
+            <input id="plead-input" type="text" placeholder="e.g. Hey Santa, check my October commits — I wrote clean fixes!" required />
+            <button type="submit" class="btn-win95 btn-primary" id="plead-btn">📨 Plead Case</button>
+          </form>
+        </div>
+
+        <!-- 2027 Redemption Plan -->
+        <div class="win95-subwindow">
+          <div class="sub-title redeem-bar">📝 2027 Redemption Plan — GitHub Connector Action</div>
+          <div class="redeem-body">
+            <label class="field">
+              <span>Issue Title:</span>
+              <input id="redeem-title" type="text" />
+            </label>
+            <label class="field">
+              <span>Markdown Checklist Preview (editable):</span>
+              <textarea id="redeem-body" rows="8"></textarea>
+            </label>
+            <div class="redeem-actions">
+              <label class="checkbox-inline dry-run-box">
+                <input type="checkbox" id="dry-run-toggle" checked />
+                <span><strong>Dry-Run Mode</strong> (preview payload only — don't spam GitHub!)</span>
+              </label>
+              <button type="button" class="btn-win95 btn-gold" id="redeem-btn">
+                🚀 File Redemption Issue on GitHub
+              </button>
+            </div>
+            <div id="redeem-result" class="inset-panel status-panel hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="spacer-footer">
+      CoalOrGold — Fly.io Hack-mas 2026 • Zero secrets stored in Sprite VM • Hardware-isolated Linux sandbox
+    </footer>
+  </main>
+
+  <!-- Fixed Win95 Taskbar -->
+  <div class="taskbar">
+    <button type="button" class="start-btn" id="start-btn">🪟 Start</button>
+    <div class="taskbar-leds" id="connector-leds">
+      <span class="led-chip" id="led-pinecone">PINECONE: ...</span>
+      <span class="led-chip" id="led-github">GITHUB: ...</span>
+      <span class="led-chip" id="led-gemini">GEMINI: ...</span>
+      <span class="led-chip led-safe">SECRETS IN VM: 0</span>
+    </div>
+    <div class="taskbar-clock" id="taskbar-clock">12:00 AM</div>
+  </div>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

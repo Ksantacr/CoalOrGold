@@ -1,0 +1,748 @@
+/* Ugliest Sweater Award — 1997 Windows 95 / GeoCities Holiday CSS */
+
+:root {
+  --win-gray: #c0c0c0;
+  --win-dark: #808080;
+  --win-black: #000000;
+  --win-white: #ffffff;
+  --win-navy: #000080;
+  --win-teal: #008080;
+  --xmas-red: #cc0000;
+  --xmas-green: #007700;
+  --xmas-gold: #ffd700;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif;
+  color: #111;
+  /* Gloriously cursed tiled ugly-knit holiday sweater SVG pattern */
+  background-color: #7c0a02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23850c0c'/%3E%3Cpath d='M0 16 L12 4 L24 16 L36 4 L48 16 L60 4 L72 16 L84 4 L96 16' fill='none' stroke='%23008000' stroke-width='5'/%3E%3Cpath d='M0 24 L12 12 L24 24 L36 12 L48 24 L60 12 L72 24 L84 12 L96 24' fill='none' stroke='%23ffd700' stroke-width='2' stroke-dasharray='4 3'/%3E%3Crect x='0' y='36' width='96' height='22' fill='%23005500'/%3E%3Ctext x='8' y='54' font-size='18' fill='%23ffd700'%3E*%3C/text%3E%3Ctext x='32' y='54' font-size='16' fill='%23ffffff'%3E+%3C/text%3E%3Ctext x='56' y='54' font-size='18' fill='%23ff3333'%3E*%3C/text%3E%3Ctext x='80' y='54' font-size='16' fill='%23ffd700'%3E+%3C/text%3E%3Cpath d='M0 72 L16 86 L32 72 L48 86 L64 72 L80 86 L96 72' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M0 80 L16 94 L32 80 L48 94 L64 80 L80 94 L96 80' fill='none' stroke='%23ffd700' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.desktop {
+  position: relative;
+  z-index: 10;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 16px 14px 66px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Classic Windows 95 Window Chrome */
+.win95-window {
+  background: var(--win-gray);
+  border: 3px outset var(--win-white);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+.title-bar {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: var(--win-white);
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "MS Sans Serif", "Courier New", monospace;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.cert-title-bar {
+  background: linear-gradient(90deg, #8b0000, #006400);
+}
+
+.title-bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.win-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--win-gray);
+  color: #000;
+  border: 2px outset var(--win-white);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.win-ctrl {
+  background: var(--win-gray);
+  border: 2px outset var(--win-white);
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.win-ctrl:active {
+  border-style: inset;
+}
+
+.window-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inset-panel {
+  background: var(--win-white);
+  border: 2px inset var(--win-dark);
+  padding: 8px 10px;
+}
+
+/* Hero Banner */
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #fff9e6,
+    #fff9e6 12px,
+    #ffe8e8 12px,
+    #ffe8e8 24px
+  );
+  border: 2px inset var(--win-dark);
+  padding: 10px 14px;
+}
+
+.hero-title-wrap h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.gold-text {
+  color: #ffdd00;
+}
+.or-text {
+  color: #000080;
+  font-size: 20px;
+  text-shadow: none;
+  margin: 0 4px;
+}
+.green-text {
+  color: #00cc00;
+}
+.sub-tag {
+  font-size: 14px;
+  color: #cc0000;
+  text-shadow: none;
+}
+
+.blink-badge {
+  display: inline-block;
+  background: #ff0000;
+  color: #ffff00;
+  border: 2px solid #000;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  vertical-align: middle;
+  margin-right: 6px;
+  text-shadow: none;
+  animation: blink97 1s steps(2, start) infinite;
+}
+
+@keyframes blink97 {
+  to {
+    visibility: hidden;
+  }
+}
+
+.tagline {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #222;
+}
+
+.counter-box {
+  background: #000;
+  color: #00ff00;
+  border: 3px ridge #ffd700;
+  padding: 6px 10px;
+  text-align: center;
+  font-family: "Courier New", monospace;
+}
+
+.counter-label {
+  font-size: 9px;
+  color: #ffd700;
+}
+
+.counter-digits {
+  font-size: 20px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.best-viewed {
+  font-size: 9px;
+  color: #bbb;
+}
+
+.marquee-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #000;
+  color: #ffff00;
+  border: 2px inset var(--win-dark);
+  padding: 4px 8px;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.marquee-label {
+  background: #cc0000;
+  color: #fff;
+  padding: 1px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Form Controls */
+.form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.field input,
+.field textarea {
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  padding: 5px 7px;
+  border: 2px inset var(--win-dark);
+  background: #fff;
+  color: #000;
+}
+
+.form-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-win95 {
+  background: var(--win-gray);
+  border: 2px outset var(--win-white);
+  color: #000;
+  font-family: "Comic Sans MS", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.btn-win95:active {
+  border-style: inset;
+}
+
+.btn-win95:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-primary {
+  background: #007700;
+  color: #fff;
+  border-color: #66ff66;
+}
+
+.btn-gold {
+  background: #ffd700;
+  color: #000;
+  border-color: #fff3a0;
+}
+
+.btn-mini {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.status-panel {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  background: #ffffe1;
+}
+
+.status-error {
+  background: #ffdddd;
+  color: #990000;
+  font-weight: 700;
+}
+
+.badge-pill {
+  background: #000;
+  color: #00ff00;
+  border: 1px solid #fff;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+/* Certificate Layout */
+.cert-body {
+  background: #d4d0c8;
+  gap: 14px;
+}
+
+.cert-header-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: #fffdf0;
+  border: 4px double #8b0000;
+  padding: 12px;
+}
+
+.ascii-santa {
+  margin: 0;
+  padding: 8px;
+  background: #001f3f;
+  color: #fff;
+  border: 2px inset #808080;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.cert-heading {
+  margin: 0 0 6px;
+  color: #8b0000;
+  font-size: 20px;
+  text-decoration: underline;
+  text-decoration-color: #007700;
+}
+
+.cert-repo-line {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.cert-repo-line a {
+  color: #0000ee;
+  font-weight: 700;
+  font-family: "Courier New", monospace;
+}
+
+.cert-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.stat-chip {
+  background: #efefef;
+  border: 1px solid #666;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.meter-track {
+  height: 22px;
+  background: #222;
+  border: 2px inset #808080;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  transition: width 0.5s ease;
+  background: repeating-linear-gradient(
+    90deg,
+    #cc0000,
+    #cc0000 10px,
+    #ffd700 10px,
+    #ffd700 14px,
+    #00aa00 14px,
+    #00aa00 24px
+  );
+}
+
+.stamp-zone {
+  text-align: center;
+  min-width: 140px;
+}
+
+.rubber-stamp {
+  display: inline-block;
+  padding: 8px 18px;
+  font-family: "Courier New", monospace;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  border: 5px solid #cc0000;
+  border-radius: 6px;
+  transform: rotate(-11deg);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.stamp-coal {
+  color: #111;
+  background: rgba(255, 60, 60, 0.16);
+  border-color: #990000;
+}
+
+.stamp-gold {
+  color: #9e6b00;
+  background: rgba(255, 215, 0, 0.35);
+  border-color: #d4a000;
+}
+
+.namespace-tag {
+  margin-top: 8px;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  color: #333;
+}
+
+/* Subwindows */
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.win95-subwindow {
+  background: var(--win-gray);
+  border: 2px outset var(--win-white);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sub-title {
+  padding: 4px 8px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sin-bar { background: #8b0000; }
+.virtue-bar { background: #006400; }
+.ghost-bar { background: #4b0082; }
+.midnight-bar { background: #000066; }
+.chaos-bar { background: #b34700; }
+.chat-bar { background: #005555; }
+.redeem-bar { background: #7a5c00; }
+
+.filter-chip {
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid #ffd700;
+  color: #ffd700;
+  padding: 1px 5px;
+}
+
+.list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.finding-card {
+  border: 1px solid #aaa;
+  background: #f9f9f9;
+  padding: 7px 9px;
+}
+
+.finding-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.finding-score {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  background: #222;
+  color: #ffd700;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.finding-desc {
+  font-size: 11px;
+  color: #444;
+  margin: 2px 0 6px;
+}
+
+.commit-item {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  padding: 3px 0;
+  border-top: 1px dashed #ccc;
+}
+
+.commit-hash {
+  display: inline-block;
+  background: #000080;
+  color: #fff;
+  text-decoration: none;
+  padding: 0 4px;
+  margin-right: 4px;
+  font-weight: 700;
+}
+
+.commit-hash:hover {
+  background: #cc0000;
+}
+
+.commit-meta {
+  color: #555;
+  font-size: 10px;
+}
+
+/* Chat */
+.chat-log {
+  height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.chat-msg {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+}
+
+.user-msg {
+  background: #e6f2ff;
+  border-left: 4px solid #000080;
+}
+
+.santa-msg {
+  background: #fff4e6;
+  border-left: 4px solid #cc0000;
+}
+
+.chat-meta-row {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+}
+
+.delta-pos {
+  background: #007700;
+  color: #fff;
+  padding: 1px 5px;
+  font-weight: 700;
+}
+
+.delta-neg {
+  background: #cc0000;
+  color: #fff;
+  padding: 1px 5px;
+  font-weight: 700;
+}
+
+.plead-form {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+}
+
+.plead-form input {
+  flex: 1;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 2px inset var(--win-dark);
+}
+
+/* Redemption Plan */
+.redeem-body {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.redeem-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dry-run-box {
+  background: #ffffcc;
+  border: 1px dashed #996600;
+  padding: 4px 8px;
+}
+
+.spacer-footer {
+  text-align: center;
+  color: #ffd700;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* Taskbar */
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: var(--win-gray);
+  border-top: 2px outset var(--win-white);
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  gap: 8px;
+  z-index: 60;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+}
+
+.start-btn {
+  background: var(--win-gray);
+  border: 2px outset var(--win-white);
+  font-weight: 700;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.taskbar-leds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.led-chip {
+  background: #222;
+  color: #ffd700;
+  border: 2px inset var(--win-dark);
+  padding: 2px 7px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.led-ok {
+  color: #00ff66;
+}
+
+.led-err {
+  color: #ff6666;
+}
+
+.led-safe {
+  color: #66ffff;
+}
+
+.taskbar-clock {
+  border: 2px inset var(--win-dark);
+  padding: 2px 8px;
+  background: var(--win-gray);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .form-grid,
+  .two-col-grid,
+  .cert-header-grid {
+    grid-template-columns: 1fr;
+  }
+  .presets {
+    margin-left: 0;
+  }
+}
