@@ -2,6 +2,8 @@
 
 Built for **Fly.io Hack-mas 2026**, targeting all three prize tracks:
 
+![CoalOrGold Demo](docs/demo.gif)
+
 - **Pinecone Prize:** Dual namespaces (`rubric` + `repo-<owner>-<name>`), Pinecone Hosted Inference (`llama-text-embed-v2`), semantic Sin & Virtue scoring, repeat-offender detection (**Ghosts of Commits Past**), metadata-filtered breakdowns (`is_late_night`, `files_changed >= 15`), and metadata-aware RAG cross-examination.
 - **Ugliest Sweater Award:** Gloriously cursed 1997 Windows 95 / GeoCities holiday UI with tiled knit sweater SVG background, beveled gray windows, scrolling `<marquee>` commit ticker, pixel snow `<canvas>` ("Melt Snow" toggle), ASCII Santa, and rubber-stamp **COAL** / **GOLD** certificate.
 - **Grand Prize:** Runs inside a persistent, hardware-isolated **Fly.io Sprite** with local disk caching (`./data/`) and **zero raw API keys inside the VM** via **Sprites Connectors** (`pinecone`, `github`, `gemini`).
