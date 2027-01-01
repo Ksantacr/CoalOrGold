@@ -692,11 +692,31 @@ body {
 }
 
 .start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--win-gray);
   border: 2px outset var(--win-white);
+  color: #000;
+  font-family: "MS Sans Serif", "Courier New", monospace;
+  font-size: 12px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 2px 9px;
+  height: 26px;
+  line-height: 1;
   cursor: pointer;
+}
+
+.start-btn:active {
+  border-style: inset;
+  padding: 3px 8px 1px 10px;
+}
+
+.fly-start-icon {
+  width: 15px;
+  height: 15px;
+  fill: #7b3fe4;
+  flex-shrink: 0;
 }
 
 .taskbar-leds {
