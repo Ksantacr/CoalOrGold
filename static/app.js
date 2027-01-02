@@ -23,9 +23,16 @@
     "  (NAUGHTY!)",
   ].join("\n");
 
+  const MAX_ISSUE_URL_LENGTH = 7500;
+  const MIN_COMMIT_LIMIT = 10;
+  const MAX_COMMIT_LIMIT = 200;
+  const URL_TRUNCATION_NOTICE =
+    "\n\n---\n*(Checklist truncated to fit GitHub URL limit — full Markdown was copied to your clipboard.)*";
+
   let currentAudit = null;
   let chatHistory = [];
   let snowEnabled = true;
+  let redeemUserEdited = false;
 
   const $ = (id) => document.getElementById(id);
 
@@ -44,6 +51,66 @@
       return str;
     }
     return "#";
+  }
+
+  function makeIssueUrl(base, title, body) {
+    const parsed = new URL(base);
+    parsed.searchParams.set("title", title);
+    parsed.searchParams.set("body", body);
+    return parsed.toString();
+  }
+
+  function buildGitHubIssueUrl(repoSlug, title, body) {
+    const base = `https://github.com/${repoSlug}/issues/new`;
+    const cleanTitle = String(title ?? "").trim();
+    const cleanBody = String(body ?? "").trim();
+    const fullUrl = makeIssueUrl(base, cleanTitle, cleanBody);
+    if (fullUrl.length <= MAX_ISSUE_URL_LENGTH) {
+      return { url: fullUrl, truncated: false };
+    }
+
+    let low = 0;
+    let high = cleanBody.length;
+    let best = makeIssueUrl(base, cleanTitle, URL_TRUNCATION_NOTICE.trim());
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      const candidateBody = `${cleanBody.slice(0, mid).trimEnd()}${URL_TRUNCATION_NOTICE}`;
+      const candidateUrl = makeIssueUrl(base, cleanTitle, candidateBody);
+      if (candidateUrl.length <= MAX_ISSUE_URL_LENGTH) {
+        best = candidateUrl;
+        low = mid + 1;
+        continue;
+      }
+      high = mid - 1;
+    }
+    return { url: best, truncated: true };
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fall through to legacy textarea copy
+      }
+    }
+
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.left = "-9999px";
+    document.body.appendChild(helper);
+    helper.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (_) {
+      copied = false;
+    }
+    document.body.removeChild(helper);
+    return copied;
   }
 
   function setStatus(message, isError = false) {
@@ -289,21 +356,40 @@
     `;
 
     const preview = data.redemption_preview || {};
+    redeemUserEdited = false;
     $("redeem-title").value = preview.title || "";
     $("redeem-body").value = preview.body || "";
-    $("redeem-result").classList.add("hidden");
+
+    const hasIssues = data.repo_meta?.has_issues !== false;
+    $("redeem-open-btn").disabled = !hasIssues;
+    const resultEl = $("redeem-result");
+    resultEl.classList.remove("status-error");
+    if (!hasIssues) {
+      resultEl.classList.remove("hidden");
+      resultEl.textContent = `⚠️ GitHub Issues are disabled on ${data.repo} — use "Copy Markdown" instead.`;
+      return;
+    }
+    resultEl.classList.add("hidden");
+    resultEl.textContent = "";
   }
 
   async function runAudit(event) {
     event.preventDefault();
     const repo = $("repo-input").value.trim();
     const branch = $("branch-input").value.trim() || null;
-    const limit = Math.max(10, Math.min(300, Number($("limit-input").value || 80)));
+    const rawLimit = Math.trunc(Number($("limit-input").value || 80));
+    const limit = Math.max(MIN_COMMIT_LIMIT, Math.min(MAX_COMMIT_LIMIT, Number.isFinite(rawLimit) ? rawLimit : 80));
     const forceRefresh = $("force-refresh-input").checked;
+
+    let limitNote = "";
+    if (limit !== rawLimit) {
+      $("limit-input").value = String(limit);
+      limitNote = `Limit adjusted to ${limit} (allowed range: ${MIN_COMMIT_LIMIT}–${MAX_COMMIT_LIMIT}). `;
+    }
 
     const btn = $("audit-btn");
     btn.disabled = true;
-    setStatus(`⏳ Cloning/checking ${repo}, embedding commits with Pinecone llama-text-embed-v2, and running 3 semantic passes...`);
+    setStatus(`${limitNote}⏳ Cloning/checking ${repo}, embedding commits with Pinecone llama-text-embed-v2, and running 3 semantic passes...`);
 
     try {
       const resp = await fetch("/api/audit", {
@@ -391,6 +477,13 @@
       renderScoreBadge(data.new_score, data.new_verdict_badge);
       currentAudit.nice_score = data.new_score;
       currentAudit.verdict_badge = data.new_verdict_badge;
+      if (data.redemption_preview) {
+        currentAudit.redemption_preview = data.redemption_preview;
+        if (!redeemUserEdited) {
+          $("redeem-title").value = data.redemption_preview.title || "";
+          $("redeem-body").value = data.redemption_preview.body || "";
+        }
+      }
     } catch (err) {
       appendChat(`<strong>SantaBot_2026:</strong> My sleigh lost signal: ${escapeHtml(err.message)}`, "santa-msg");
     } finally {
@@ -398,50 +491,50 @@
     }
   }
 
-  async function submitRedeem() {
-    if (!currentAudit) return;
-    const dryRun = $("dry-run-toggle").checked;
-    const customTitle = $("redeem-title").value.trim();
-    const customBody = $("redeem-body").value.trim();
-    const btn = $("redeem-btn");
+  function openRedemptionIssue() {
+    if (!currentAudit || currentAudit.repo_meta?.has_issues === false) return;
+    const title = $("redeem-title").value.trim();
+    const body = $("redeem-body").value.trim();
+    const { url, truncated } = buildGitHubIssueUrl(currentAudit.repo, title, body);
+    const linkHtml = `<a href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer">Open pre-filled GitHub issue</a>`;
     const resultEl = $("redeem-result");
 
-    btn.disabled = true;
+    // Open synchronously inside the click handler so popup blockers allow it.
+    window.open(url, "_blank", "noopener,noreferrer");
     resultEl.classList.remove("hidden", "status-error");
-    resultEl.textContent = dryRun ? "Generating dry-run issue preview..." : "Filing issue via GitHub Sprites Connector...";
 
-    try {
-      const resp = await fetch("/api/redeem", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          repo: currentAudit.repo,
-          dry_run: dryRun,
-          custom_title: customTitle,
-          custom_body: customBody,
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        resultEl.classList.add("status-error");
-        resultEl.textContent = `Error: ${data.detail || resp.statusText}`;
-        return;
-      }
-
-      if (data.dry_run) {
-        resultEl.innerHTML =
-          `✅ <strong>DRY-RUN OK:</strong> Ready to post to <code>${escapeHtml(data.repo)}</code> as "<strong>${escapeHtml(data.title)}</strong>" (${(data.items || []).length} checklist items). Uncheck Dry-Run Mode to file a real GitHub issue.`;
-        return;
-      }
-
+    if (!truncated) {
       resultEl.innerHTML =
-        `🎉 <strong>ISSUE FILED!</strong> <a href="${escapeHtml(safeUrl(data.issue_url))}" target="_blank" rel="noopener noreferrer">#${escapeHtml(data.issue_number)} — ${escapeHtml(data.title)}</a>`;
-    } catch (err) {
-      resultEl.classList.add("status-error");
-      resultEl.textContent = `Network error: ${err.message}`;
-    } finally {
-      btn.disabled = false;
+        `✅ Opened GitHub issue composer for <code>${escapeHtml(currentAudit.repo)}</code> under your own profile. If a new tab didn't open: ${linkHtml}.`;
+      return;
     }
+
+    resultEl.innerHTML =
+      `⚠️ Checklist exceeded GitHub's URL limit and was trimmed. Copying full Markdown to your clipboard... ${linkHtml}`;
+    copyTextToClipboard(body).then((copied) => {
+      const note = copied
+        ? "Full Markdown was copied to your clipboard — paste it into GitHub before submitting."
+        : "Couldn't auto-copy — click \"Copy Markdown\" and paste it into GitHub before submitting.";
+      resultEl.innerHTML = `⚠️ Checklist trimmed to fit GitHub's URL limit. ${escapeHtml(note)} ${linkHtml}`;
+    });
+  }
+
+  async function copyRedemptionMarkdown() {
+    const body = $("redeem-body").value.trim();
+    const resultEl = $("redeem-result");
+    resultEl.classList.remove("hidden", "status-error");
+    if (!body) {
+      resultEl.classList.add("status-error");
+      resultEl.textContent = "Nothing to copy yet — run an audit first.";
+      return;
+    }
+    const copied = await copyTextToClipboard(body);
+    if (!copied) {
+      resultEl.classList.add("status-error");
+      resultEl.textContent = "Clipboard copy was blocked by the browser — select the textarea and press Ctrl+C.";
+      return;
+    }
+    resultEl.textContent = "📋 Copied Redemption Plan Markdown to your clipboard!";
   }
 
   function init() {
@@ -451,7 +544,14 @@
 
     $("audit-form").addEventListener("submit", runAudit);
     $("plead-form").addEventListener("submit", submitPlea);
-    $("redeem-btn").addEventListener("click", submitRedeem);
+    $("redeem-open-btn").addEventListener("click", openRedemptionIssue);
+    $("redeem-copy-btn").addEventListener("click", copyRedemptionMarkdown);
+    $("redeem-title").addEventListener("input", () => {
+      redeemUserEdited = true;
+    });
+    $("redeem-body").addEventListener("input", () => {
+      redeemUserEdited = true;
+    });
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -24,7 +24,14 @@ from app.git_parser import (
     validate_branch,
 )
 from app.github_client import GitHubClient, GitHubConnectorError
-from app.models import EvidenceCommit, RepoRef, verdict_badge_for_score
+from app.models import (
+    MAX_COMMIT_LIMIT,
+    MIN_COMMIT_LIMIT,
+    EvidenceCommit,
+    RepoRef,
+    build_github_issue_url,
+    verdict_badge_for_score,
+)
 from app.pinecone_engine import PineconeConnectorError, PineconeEngine, RUBRIC_ITEMS
 from app.santa_agent import SantaAgent, build_redemption_plan
 
@@ -60,7 +67,7 @@ if STATIC_DIR.exists():
 class AuditRequest(BaseModel):
     repo: str = Field(..., min_length=3, max_length=200)
     branch: str | None = Field(default=None, max_length=120)
-    limit: int = Field(default=150, ge=10, le=300)
+    limit: int = Field(default=150, ge=MIN_COMMIT_LIMIT, le=MAX_COMMIT_LIMIT)
     force_refresh: bool = False
 
 
@@ -77,7 +84,6 @@ class PleadRequest(BaseModel):
 
 class RedeemRequest(BaseModel):
     repo: str = Field(..., min_length=3, max_length=200)
-    dry_run: bool = True
     custom_title: str | None = Field(default=None, max_length=200)
     custom_body: str | None = Field(default=None, max_length=12000)
 
@@ -130,6 +136,7 @@ async def audit_repo(req: AuditRequest) -> dict[str, object]:
         "full_name": repo.slug,
         "default_branch": safe_branch or "main",
         "private": False,
+        "has_issues": True,
         "description": "",
         "stargazers_count": 0,
         "html_url": repo.html_url,
@@ -139,40 +146,33 @@ async def audit_repo(req: AuditRequest) -> dict[str, object]:
             repo_meta = await github_client.get_repo(repo)
         except GitHubConnectorError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+        if bool(repo_meta.get("private")):
+            raise HTTPException(
+                status_code=403,
+                detail=f"Repository '{repo.slug}' is private. CoalOrGold only audits public repositories.",
+            )
 
     reused_clone = False
     ingest_source = "git_clone"
     commits = []
 
-    if bool(repo_meta.get("private")):
-        try:
-            commits = await github_client.fetch_commits_via_api(
-                repo,
-                branch=safe_branch or str(repo_meta.get("default_branch") or "main"),
-                limit=req.limit,
-            )
-            ingest_source = "github_connector_api"
-        except GitHubConnectorError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-    if not commits:
-        try:
-            repo_path, reused_clone = clone_or_refresh_repo(
-                repo,
-                branch=safe_branch,
-                limit=req.limit,
-                data_dir=DEFAULT_DATA_DIR,
-            )
-            commits = extract_commits(repo_path, repo, limit=req.limit)
-        except (GitError, ValueError) as exc:
-            if registry.gateway_url("github"):
-                try:
-                    commits = await github_client.fetch_commits_via_api(repo, branch=safe_branch, limit=req.limit)
-                    ingest_source = "github_connector_api"
-                except GitHubConnectorError:
-                    raise HTTPException(status_code=502, detail=str(exc)) from exc
-            if not commits:
+    try:
+        repo_path, reused_clone = clone_or_refresh_repo(
+            repo,
+            branch=safe_branch,
+            limit=req.limit,
+            data_dir=DEFAULT_DATA_DIR,
+        )
+        commits = extract_commits(repo_path, repo, limit=req.limit)
+    except (GitError, ValueError) as exc:
+        if registry.gateway_url("github"):
+            try:
+                commits = await github_client.fetch_commits_via_api(repo, branch=safe_branch, limit=req.limit)
+                ingest_source = "github_connector_api"
+            except GitHubConnectorError:
                 raise HTTPException(status_code=502, detail=str(exc)) from exc
+        if not commits:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     if not commits:
         raise HTTPException(status_code=422, detail=f"No commits found in '{repo.slug}'.")
@@ -257,6 +257,7 @@ async def plead_case(req: PleadRequest) -> dict[str, object]:
         "applied_filter": applied_filter,
         "filter_matched": filter_matched,
         "retrieved_count": len(evidence),
+        "redemption_preview": cached["redemption_preview"],
     }
 
 
@@ -274,28 +275,24 @@ async def redeem(req: RedeemRequest) -> dict[str, object]:
     plan = build_redemption_plan(cached)
     title = (req.custom_title or plan.title).strip()
     body = (req.custom_body or plan.body).strip()
-
-    if req.dry_run:
-        return {
-            "dry_run": True,
-            "repo": repo.slug,
-            "title": title,
-            "body": body,
-            "items": plan.items,
-            "message": "Dry-run preview only — no GitHub issue was created.",
-        }
-
-    try:
-        created = await github_client.create_redemption_issue(repo, title=title, body=body)
-    except GitHubConnectorError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    issue_url, truncated = build_github_issue_url(repo, title=title, body=body)
+    raw_meta = cached.get("repo_meta")
+    has_issues = bool(raw_meta.get("has_issues", True)) if isinstance(raw_meta, dict) else True
 
     return {
-        "dry_run": False,
         "repo": repo.slug,
-        **created,
         "title": title,
         "body": body,
+        "items": plan.items,
+        "issue_url": issue_url,
+        "truncated": truncated,
+        "has_issues": has_issues,
+        "mode": "prefilled_github_url",
+        "message": (
+            "GitHub Issues are disabled on this repository — copy the Markdown checklist instead."
+            if not has_issues
+            else "Open this pre-filled link on GitHub to review and file the issue under your own profile."
+        ),
     }
 
 

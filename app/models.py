@@ -5,6 +5,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from typing import Literal
+from urllib.parse import urlencode
+
+DEFAULT_MAX_ISSUE_URL_LENGTH = 7500
+MIN_COMMIT_LIMIT = 10
+MAX_COMMIT_LIMIT = 200
+_TRUNCATION_NOTICE = (
+    "\n\n---\n*(Checklist truncated to fit GitHub URL limit — "
+    "paste the full Markdown copied from CoalOrGold.)*"
+)
 
 _SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _NAMESPACE_SANITIZE_RE = re.compile(r"[^a-z0-9-]+")
@@ -240,6 +249,8 @@ class RedemptionPlan:
     title: str
     body: str
     items: list[str]
+    issue_url: str = ""
+    truncated: bool = False
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -247,7 +258,50 @@ class RedemptionPlan:
             "title": self.title,
             "body": self.body,
             "items": self.items,
+            "issue_url": self.issue_url,
+            "truncated": self.truncated,
         }
+
+
+def _issue_url_for_body(base: str, title: str, body: str) -> str:
+    return f"{base}?{urlencode({'title': title, 'body': body})}"
+
+
+def _truncate_body_for_url(
+    base: str,
+    title: str,
+    body: str,
+    max_url_length: int,
+) -> str:
+    low = 0
+    high = len(body)
+    best = _issue_url_for_body(base, title, _TRUNCATION_NOTICE.strip())
+    while low <= high:
+        mid = (low + high) // 2
+        candidate_body = f"{body[:mid].rstrip()}{_TRUNCATION_NOTICE}"
+        candidate_url = _issue_url_for_body(base, title, candidate_body)
+        if len(candidate_url) <= max_url_length:
+            best = candidate_url
+            low = mid + 1
+            continue
+        high = mid - 1
+    return best
+
+
+def build_github_issue_url(
+    repo: RepoRef,
+    title: str,
+    body: str,
+    max_url_length: int = DEFAULT_MAX_ISSUE_URL_LENGTH,
+) -> tuple[str, bool]:
+    """Build a pre-filled GitHub `/issues/new` URL, truncating body if over URL limit."""
+    base = f"{repo.html_url}/issues/new"
+    clean_title = title.strip()
+    clean_body = body.strip()
+    full_url = _issue_url_for_body(base, clean_title, clean_body)
+    if len(full_url) <= max_url_length:
+        return full_url, False
+    return _truncate_body_for_url(base, clean_title, clean_body, max_url_length), True
 
 
 def verdict_badge_for_score(score: int) -> str:

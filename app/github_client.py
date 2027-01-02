@@ -1,4 +1,4 @@
-"""GitHub Sprites Connector adapter — zero tokens stored inside the Sprite."""
+"""Read-only GitHub Sprites Connector adapter — zero tokens stored inside the Sprite."""
 
 from __future__ import annotations
 
@@ -19,7 +19,10 @@ class GitHubConnectorError(RuntimeError):
 
 
 class GitHubClient:
-    """Calls GitHub REST API exclusively through the Fly.io Sprites Connector gateway."""
+    """Read-only GitHub REST API client routed through the Fly.io Sprites Connector gateway.
+
+    Fetches public repository metadata and commit fallbacks; never creates issues.
+    """
 
     def __init__(self, registry: ConnectorRegistry, timeout: float = 20.0) -> None:
         self._registry = registry
@@ -47,6 +50,7 @@ class GitHubClient:
             "full_name": str(data.get("full_name", repo.slug)),
             "default_branch": str(data.get("default_branch", "main")),
             "private": bool(data.get("private", False)),
+            "has_issues": bool(data.get("has_issues", True)),
             "description": str(data.get("description") or ""),
             "stargazers_count": int(data.get("stargazers_count") or 0),
             "html_url": str(data.get("html_url") or repo.html_url),
@@ -58,7 +62,7 @@ class GitHubClient:
         branch: str | None = None,
         limit: int = 100,
     ) -> list[CommitRecord]:
-        """Fallback for private repos cloned via API when unauthenticated git clone cannot read."""
+        """Fallback for public repos when unauthenticated git clone fails."""
         base = self._base_url()
         per_page = max(1, min(int(limit), 100))
         params: dict[str, str | int] = {"per_page": per_page}
@@ -134,26 +138,6 @@ class GitHubClient:
                 )
             )
         return records
-
-    async def create_redemption_issue(self, repo: RepoRef, title: str, body: str) -> dict[str, object]:
-        base = self._base_url()
-        url = f"{base}/repos/{repo.owner}/{repo.name}/issues"
-        async with httpx.AsyncClient(timeout=self._timeout) as client:
-            resp = await client.post(
-                url,
-                headers={"Accept": "application/vnd.github+json"},
-                json={"title": title, "body": body},
-            )
-        if resp.status_code >= 400:
-            raise GitHubConnectorError(f"Failed to create GitHub issue ({resp.status_code}): {resp.text[:280]}")
-        data = resp.json()
-        return {
-            "issue_number": int(data.get("number") or 0),
-            "issue_url": str(data.get("html_url") or ""),
-            "title": str(data.get("title") or title),
-            "state": str(data.get("state") or "open"),
-        }
-
 
 def _parse_iso_month_hour(iso_date: str) -> tuple[int, int]:
     try:

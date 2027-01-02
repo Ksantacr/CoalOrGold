@@ -10,7 +10,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from app.models import CommitRecord, RepoRef
+from app.models import MAX_COMMIT_LIMIT, CommitRecord, RepoRef
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,7 @@ def clone_or_refresh_repo(
     Returns (repo_path, reused_existing_clone).
     """
     safe_branch = validate_branch(branch)
-    safe_limit = max(1, min(int(limit), 300))
+    safe_limit = max(1, min(int(limit), MAX_COMMIT_LIMIT))
     dest = repo_cache_path(repo, data_dir)
     dest.parent.mkdir(parents=True, exist_ok=True)
 
@@ -203,7 +203,7 @@ def _parse_numstat(numstat_block: str) -> tuple[int, int, int, str]:
 
 
 def extract_commits(repo_path: Path, repo: RepoRef, limit: int = 150) -> list[CommitRecord]:
-    safe_limit = max(1, min(int(limit), 300))
+    safe_limit = max(1, min(int(limit), MAX_COMMIT_LIMIT))
     result = _run_git(
         ["-C", str(repo_path), "log", "-n", str(safe_limit), "--numstat", _LOG_FORMAT],
         timeout=45,

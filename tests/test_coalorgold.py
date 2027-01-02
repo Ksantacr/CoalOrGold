@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 import asyncio
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
 
-from app.git_parser import parse_git_log_output, validate_branch
-from app.models import CommitRecord, EvidenceCommit, RepoRef, RubricFinding
+from app import main
+from app.git_parser import parse_git_log_output, save_cached_audit, validate_branch
+from app.github_client import GitHubClient
+from app.models import (
+    DEFAULT_MAX_ISSUE_URL_LENGTH,
+    MAX_COMMIT_LIMIT,
+    MIN_COMMIT_LIMIT,
+    CommitRecord,
+    EvidenceCommit,
+    RepoRef,
+    RubricFinding,
+    build_github_issue_url,
+)
 from app.pinecone_engine import PineconeEngine, cluster_ghost_matches, compute_nice_score, extract_plea_filter
 from app.santa_agent import build_redemption_plan, normalize_santa_output
 
@@ -130,6 +142,120 @@ def test_normalize_santa_output_and_redemption_plan() -> None:
     assert "COAL" in plan.body
     assert "abc1234" in plan.body
     assert plan.body.count("- [ ]") >= 3
+    assert plan.issue_url.startswith("https://github.com/acme/widget/issues/new?")
+    assert plan.truncated is False
+
+
+def test_build_github_issue_url_truncation() -> None:
+    repo = RepoRef.parse("acme/widget")
+    long_body = ("- [ ] Fix flaky test suite item\n" * 400).strip()
+    assert len(long_body) > 10000
+
+    url, truncated = build_github_issue_url(repo, title="2027 Plan", body=long_body)
+    assert truncated is True
+    assert len(url) <= DEFAULT_MAX_ISSUE_URL_LENGTH
+    query = parse_qs(urlparse(url).query)
+    assert query["title"] == ["2027 Plan"]
+    assert "truncated to fit GitHub URL limit" in query["body"][0]
+
+
+def test_audit_blocks_private_repo_and_redeem_returns_prefilled_url(tmp_path, monkeypatch) -> None:
+    assert not hasattr(GitHubClient, "create_redemption_issue")
+
+    async def _noop_refresh() -> None:
+        return None
+
+    async def _private_repo(_: RepoRef) -> dict[str, object]:
+        return {
+            "full_name": "acme/secret",
+            "default_branch": "main",
+            "private": True,
+            "has_issues": True,
+            "description": "",
+            "stargazers_count": 0,
+            "html_url": "https://github.com/acme/secret",
+        }
+
+    monkeypatch.setattr(main, "DEFAULT_DATA_DIR", tmp_path)
+    monkeypatch.setattr(main.registry, "refresh", _noop_refresh)
+    monkeypatch.setattr(main.registry, "gateway_url", lambda provider: "http://gw" if provider == "github" else None)
+    monkeypatch.setattr(main.github_client, "get_repo", _private_repo)
+
+    repo = RepoRef.parse("acme/widget")
+    save_cached_audit(
+        repo,
+        {
+            "repo": repo.slug,
+            "nice_score": 42,
+            "verdict_badge": "COAL",
+            "repo_meta": {"has_issues": False},
+            "top_sins": [],
+            "ghosts": [],
+            "midnight_panic": {"total_count": 1},
+            "chaos_dumps": {"total_count": 0},
+        },
+        tmp_path,
+    )
+
+    async def _run() -> None:
+        transport = httpx.ASGITransport(app=main.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            audit_resp = await client.post("/api/audit", json={"repo": "acme/secret"})
+            assert audit_resp.status_code == 403
+            assert "private" in audit_resp.json()["detail"].lower()
+
+            disabled_resp = await client.post("/api/redeem", json={"repo": "acme/widget"})
+            assert disabled_resp.status_code == 200
+            disabled = disabled_resp.json()
+            assert disabled["mode"] == "prefilled_github_url"
+            assert disabled["has_issues"] is False
+            assert disabled["issue_url"].startswith("https://github.com/acme/widget/issues/new?")
+
+            save_cached_audit(
+                repo,
+                {
+                    "repo": repo.slug,
+                    "nice_score": 42,
+                    "verdict_badge": "COAL",
+                    "repo_meta": {"has_issues": True},
+                    "top_sins": [],
+                    "ghosts": [],
+                    "midnight_panic": {"total_count": 1},
+                    "chaos_dumps": {"total_count": 0},
+                },
+                tmp_path,
+            )
+            enabled_resp = await client.post(
+                "/api/redeem",
+                json={
+                    "repo": "acme/widget",
+                    "custom_title": "Custom 2027 Plan",
+                    "custom_body": "- [ ] Ship clean commits",
+                },
+            )
+            assert enabled_resp.status_code == 200
+            enabled = enabled_resp.json()
+            assert enabled["mode"] == "prefilled_github_url"
+            assert enabled["has_issues"] is True
+            assert enabled["title"] == "Custom 2027 Plan"
+            query = parse_qs(urlparse(enabled["issue_url"]).query)
+            assert query["title"] == ["Custom 2027 Plan"]
+            assert query["body"] == ["- [ ] Ship clean commits"]
+
+    asyncio.run(_run())
+
+
+def test_audit_rejects_commit_limit_out_of_bounds() -> None:
+    assert MAX_COMMIT_LIMIT == 200
+
+    async def _run() -> None:
+        transport = httpx.ASGITransport(app=main.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            for bad_limit in (100000, MAX_COMMIT_LIMIT + 1, MIN_COMMIT_LIMIT - 1):
+                resp = await client.post("/api/audit", json={"repo": "acme/widget", "limit": bad_limit})
+                assert resp.status_code == 422
+
+    asyncio.run(_run())
 
 
 def test_pinecone_query_retries_transient_502() -> None:

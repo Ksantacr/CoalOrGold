@@ -288,7 +288,7 @@ body {
 
 .btn-win95:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -659,10 +659,17 @@ body {
   gap: 10px;
 }
 
-.dry-run-box {
+.redeem-hint {
   background: #ffffcc;
   border: 1px dashed #996600;
   padding: 4px 8px;
+  font-size: 12px;
+}
+
+.redeem-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .spacer-footer {

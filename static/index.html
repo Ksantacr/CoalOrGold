@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CoalOrGold.exe — 2026 North Pole Code Audit</title>
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -72,8 +72,8 @@
               <input id="branch-input" type="text" placeholder="default branch" />
             </label>
             <label class="field">
-              <span>Commit Limit (10–300):</span>
-              <input id="limit-input" type="number" min="10" max="300" value="80" />
+              <span>Commit Limit (10–200):</span>
+              <input id="limit-input" type="number" min="10" max="200" value="80" />
             </label>
           </div>
 
@@ -187,7 +187,7 @@
 
         <!-- 2027 Redemption Plan -->
         <div class="win95-subwindow">
-          <div class="sub-title redeem-bar">📝 2027 Redemption Plan — GitHub Connector Action</div>
+          <div class="sub-title redeem-bar">📝 2027 Redemption Plan — Open on GitHub (As Yourself)</div>
           <div class="redeem-body">
             <label class="field">
               <span>Issue Title:</span>
@@ -198,13 +198,17 @@
               <textarea id="redeem-body" rows="8"></textarea>
             </label>
             <div class="redeem-actions">
-              <label class="checkbox-inline dry-run-box">
-                <input type="checkbox" id="dry-run-toggle" checked />
-                <span><strong>Dry-Run Mode</strong> (preview payload only — don't spam GitHub!)</span>
-              </label>
-              <button type="button" class="btn-win95 btn-gold" id="redeem-btn">
-                🚀 File Redemption Issue on GitHub
-              </button>
+              <div class="redeem-hint">
+                Opens a pre-filled GitHub issue under <strong>your own profile</strong> — nothing is posted until you submit on GitHub.
+              </div>
+              <div class="redeem-btn-group">
+                <button type="button" class="btn-win95 btn-gold" id="redeem-open-btn">
+                  🚀 Open Issue on GitHub (as yourself)
+                </button>
+                <button type="button" class="btn-win95" id="redeem-copy-btn">
+                  📋 Copy Markdown
+                </button>
+              </div>
             </div>
             <div id="redeem-result" class="inset-panel status-panel hidden"></div>
           </div>
@@ -232,6 +236,6 @@
     <div class="taskbar-clock" id="taskbar-clock">12:00 AM</div>
   </div>
 
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

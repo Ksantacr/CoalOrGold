@@ -20,7 +20,7 @@ flowchart LR
     end
     C --> GW["Fly Sprites Connector Gateway (injects encrypted creds outside VM)"]
     GW --> PC["Pinecone API (llama-text-embed-v2 + coalorgold index)"]
-    GW --> GH["GitHub API (repo metadata + 2027 Redemption Issues)"]
+    GW --> GH["GitHub API (read-only repo metadata)"]
     GW --> GM["Google Gemini API (Plead Your Case to Santa)"]
 ```
 
@@ -32,6 +32,7 @@ Even if an untrusted public GitHub repository contains malicious commit messages
 2. **Hardened git ingestion:** Repositories are cloned with `-c core.hooksPath=/dev/null -c protocol.ext.allow=never` and `GIT_TERMINAL_PROMPT=0`, so repo hooks cannot execute code.
 3. **Untrusted evidence framing:** Commit messages sent to Gemini are isolated inside `<untrusted_git_evidence>` tags, and Santa's post-processor clamps `score_delta` to `[-5, +5]` and drops hallucinated commit hashes.
 4. **XSS-safe UI:** All commit messages, repo fields, and chat replies are escaped before DOM rendering.
+5. **Least-privilege read-only GitHub Connector:** The backend never creates issues via the shared Connector and rejects private repos (`403`) on `/api/audit`. Redemption Issues open via pre-filled GitHub `/issues/new` URLs so visitors review and submit under their own GitHub profile with zero OAuth secrets in the VM.
 
 ## API Endpoints
 
@@ -41,7 +42,7 @@ Even if an untrusted public GitHub repository contains malicious commit messages
 | `/api/health` | `GET` | Connector gateway status (no secrets), Pinecone index/rubric readiness, cache count |
 | `/api/audit` | `POST` | Clones/reuses repo in `./data/`, upserts vectors to Pinecone, runs Sin/Virtue, Ghosts & metadata breakdowns |
 | `/api/plead` | `POST` | RAG cross-examination against Pinecone with auto-extracted metadata filters (`month`, `is_late_night`, `files_changed`) and ±5 score adjustment |
-| `/api/redeem` | `POST` | Generates 2027 Redemption Plan Markdown; supports `dry_run: true` preview or files a real GitHub Issue via the GitHub Connector |
+| `/api/redeem` | `POST` | Returns the 2027 Redemption Plan Markdown and pre-filled GitHub `/issues/new` URL for the user to open under their own profile |
 
 ## Run Inside a Fly.io Sprite
 
@@ -53,5 +54,5 @@ Even if an untrusted public GitHub repository contains malicious commit messages
 ## Local Unit Tests
 
 ```bash
-uv run --python 3.12 --with pytest --with pydantic --with fastapi --with httpx pytest -q
+uv run --python 3.12 --with pytest --with pydantic --with fastapi --with httpx python -m pytest -q
 ```
